@@ -19,6 +19,7 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.text.TextWatcher
 import android.text.Editable
+import androidx.core.os.bundleOf
 import com.afollestad.materialdialogs.customview.customView
 
 class BlacklistFolderChooserDialog : DialogFragment() {
@@ -83,7 +84,8 @@ class BlacklistFolderChooserDialog : DialogFragment() {
             mSavedInstanceState = Bundle()
         }
         if (!mSavedInstanceState.containsKey("current_path")) {
-            mSavedInstanceState.putString("current_path", initialPath)
+            val start = arguments?.getString(ARG_INITIAL_PATH) ?: initialPath
+            mSavedInstanceState.putString("current_path", start)
         }
         parentFolder = File(mSavedInstanceState.getString("current_path", File.pathSeparator))
         checkIfCanGoUp()
@@ -189,8 +191,14 @@ class BlacklistFolderChooserDialog : DialogFragment() {
     }
 
     companion object {
-        fun create(): BlacklistFolderChooserDialog {
-            return BlacklistFolderChooserDialog()
+        private const val ARG_INITIAL_PATH = "initial_path"
+
+        fun create(initialPath: String? = null): BlacklistFolderChooserDialog {
+            return BlacklistFolderChooserDialog().apply {
+                if (!initialPath.isNullOrBlank()) {
+                    arguments = bundleOf(ARG_INITIAL_PATH to initialPath)
+                }
+            }
         }
     }
 }

@@ -20,6 +20,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.ColorStateList
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
@@ -71,6 +72,7 @@ import code.name.monkey.retromusic.extensions.setLightStatusBarAuto
 import code.name.monkey.retromusic.extensions.setNavigationBarColorPreOreo
 import code.name.monkey.retromusic.extensions.setTaskDescriptionColor
 import code.name.monkey.retromusic.extensions.show
+import code.name.monkey.retromusic.extensions.showToast
 import code.name.monkey.retromusic.extensions.surfaceColor
 import code.name.monkey.retromusic.extensions.whichFragment
 import code.name.monkey.retromusic.fragments.LibraryViewModel
@@ -118,6 +120,7 @@ abstract class AbsSlidingMusicPanelActivity : AbsMusicServiceActivity(),
     SharedPreferences.OnSharedPreferenceChangeListener {
     companion object {
         val TAG: String = AbsSlidingMusicPanelActivity::class.java.simpleName
+        private const val EXIT_BACK_INTERVAL_MS = 2000L
     }
 
     var fromNotification = false
@@ -140,6 +143,7 @@ abstract class AbsSlidingMusicPanelActivity : AbsMusicServiceActivity(),
 
     private var navigationBarColorAnimator: ValueAnimator? = null
     private val argbEvaluator: ArgbEvaluator = ArgbEvaluator()
+    private var lastExitBackPress = 0L
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
@@ -148,8 +152,16 @@ abstract class AbsSlidingMusicPanelActivity : AbsMusicServiceActivity(),
             }
             val navHostFragment =
                 supportFragmentManager.findFragmentById(R.id.fragment_container) as NavHostFragment
-            if (!navHostFragment.navController.navigateUp()) {
+            if (navHostFragment.navController.navigateUp()) {
+                lastExitBackPress = 0L
+                return
+            }
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastExitBackPress < EXIT_BACK_INTERVAL_MS) {
                 finish()
+            } else {
+                lastExitBackPress = now
+                showToast(R.string.press_back_again_to_exit)
             }
         }
     }

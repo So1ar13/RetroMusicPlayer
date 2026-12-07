@@ -80,6 +80,7 @@ import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.RECENTLY_PLAYED_CUTOFF
 import code.name.monkey.retromusic.REMEMBER_LAST_TAB
 import code.name.monkey.retromusic.SAF_SDCARD_URI
+import code.name.monkey.retromusic.MUSIC_FOLDERS
 import code.name.monkey.retromusic.SAVE_LAST_DIRECTORY
 import code.name.monkey.retromusic.SCREEN_ON_LYRICS
 import code.name.monkey.retromusic.SCROLL_TO_PLAYING_SONG
@@ -735,6 +736,29 @@ object PreferenceUtil {
     var saveLastDirectory: Boolean
         get() = sharedPreferences.getBoolean(SAVE_LAST_DIRECTORY, false)
         set(value) = sharedPreferences.edit { putBoolean(SAVE_LAST_DIRECTORY, value) }
+
+    var musicFolderPaths: Set<String>
+        get() = HashSet(sharedPreferences.getStringSet(MUSIC_FOLDERS, emptySet()) ?: emptySet())
+        set(value) = sharedPreferences.edit {
+            putStringSet(MUSIC_FOLDERS, HashSet(value))
+        }
+
+    fun addMusicFolder(file: File): Boolean {
+        val path = FileUtil.safeGetCanonicalPath(file).trimEnd('/', '\\')
+        val updated = HashSet(musicFolderPaths)
+        if (!updated.add(path)) {
+            return false
+        }
+        musicFolderPaths = updated
+        return true
+    }
+
+    fun removeMusicFolder(path: String) {
+        val updated = HashSet(musicFolderPaths)
+        if (updated.remove(path)) {
+            musicFolderPaths = updated
+        }
+    }
 
     fun getRecentlyPlayedCutoffTimeMillis(): Long {
         val calendarUtil = CalendarUtil()

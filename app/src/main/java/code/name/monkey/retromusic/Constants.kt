@@ -125,6 +125,7 @@ const val AUTO_DOWNLOAD_IMAGES_POLICY = "auto_download_images_policy"
 const val START_DIRECTORY = "start_directory"
 const val LAST_DIRECTORY = "last_directory"
 const val SAVE_LAST_DIRECTORY = "save_last_directory"
+const val MUSIC_FOLDERS = "music_folders"
 
 const val RECENTLY_PLAYED_CUTOFF = "recently_played_interval"
 const val LOCK_SCREEN = "lock_screen"

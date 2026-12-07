@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_add_music_folder"
+        android:icon="@drawable/ic_library_add"
+        android:title="@string/action_add_music_folder"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_browse_files"
+        android:title="@string/action_browse_files"
+        app:showAsAction="never" />
+</menu>

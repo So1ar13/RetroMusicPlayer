@@ -64,6 +64,7 @@ import code.name.monkey.retromusic.misc.WrappedAsyncTaskLoader
 import code.name.monkey.retromusic.model.Song
 import code.name.monkey.retromusic.providers.BlacklistStore
 import code.name.monkey.retromusic.util.FileUtil
+import code.name.monkey.retromusic.util.PreferenceUtil
 import code.name.monkey.retromusic.util.PreferenceUtil.startDirectory
 import code.name.monkey.retromusic.util.PreferenceUtil.lastDirectory
 import code.name.monkey.retromusic.util.PreferenceUtil.saveLastDirectory
@@ -137,7 +138,10 @@ class FoldersFragment : AbsMainActivityFragment(R.layout.fragment_folder),
             viewLifecycleOwner,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    if (!handleBackPress()) {
+                    if (handleBackPress()) {
+                        return
+                    }
+                    if (!findNavController().navigateUp()) {
                         remove()
                         requireActivity().onBackPressedDispatcher.onBackPressed()
                     }
@@ -249,6 +253,18 @@ class FoldersFragment : AbsMainActivityFragment(R.layout.fragment_folder),
                         startDirectory = file
                         showToast(
                             String.format(getString(R.string.new_start_directory), file.path)
+                        )
+                        return@setOnMenuItemClickListener true
+                    }
+
+                    R.id.action_add_music_folder -> {
+                        val added = PreferenceUtil.addMusicFolder(file)
+                        showToast(
+                            if (added) {
+                                getString(R.string.music_folder_added, file.name)
+                            } else {
+                                getString(R.string.music_folder_exists)
+                            }
                         )
                         return@setOnMenuItemClickListener true
                     }
@@ -373,11 +389,11 @@ class FoldersFragment : AbsMainActivityFragment(R.layout.fragment_folder),
     }
 
     override fun onCreateMenu(menu: Menu, inflater: MenuInflater) {
-        menu.add(0, R.id.action_scan, 0, R.string.scan_media)
+        menu.add(0, R.id.action_scan, 1, R.string.scan_media)
             .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-        menu.add(0, R.id.action_go_to_start_directory, 1, R.string.action_go_to_start_directory)
+        menu.add(0, R.id.action_go_to_start_directory, 2, R.string.action_go_to_start_directory)
             .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-        menu.add(0, R.id.action_settings, 2, R.string.action_settings)
+        menu.add(0, R.id.action_settings, 3, R.string.action_settings)
             .setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
         menu.removeItem(R.id.action_grid_size)
         menu.removeItem(R.id.action_layout_type)

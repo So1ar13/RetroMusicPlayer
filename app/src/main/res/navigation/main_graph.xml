@@ -106,6 +106,12 @@
 
     <fragment
         android:id="@+id/action_folder"
+        android:name="code.name.monkey.retromusic.fragments.folder.MusicFoldersFragment"
+        android:label="@string/folders"
+        tools:layout="@layout/fragment_music_folders" />
+
+    <fragment
+        android:id="@+id/fileBrowserFragment"
         android:name="code.name.monkey.retromusic.fragments.folder.FoldersFragment"
         tools:layout="@layout/fragment_folder" />
 

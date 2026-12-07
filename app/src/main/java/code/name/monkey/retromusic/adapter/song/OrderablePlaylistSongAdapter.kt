@@ -98,6 +98,11 @@ class OrderablePlaylistSongAdapter(
                         .show(activity.supportFragmentManager, "REMOVE_FROM_PLAYLIST")
                     return true
                 }
+
+                R.id.action_select -> {
+                    toggleChecked(layoutPosition)
+                    return true
+                }
             }
             return super.onSongMenuItemClick(item)
         }
@@ -111,6 +116,13 @@ class OrderablePlaylistSongAdapter(
             }
         }
 
+        override fun onLongClick(v: View?): Boolean {
+            if (isInQuickSelectMode || filtered) {
+                return toggleChecked(layoutPosition)
+            }
+            return false
+        }
+
         init {
             dragView?.isVisible = true
         }
@@ -120,11 +132,8 @@ class OrderablePlaylistSongAdapter(
         if (isInQuickSelectMode || filtered) {
             return false
         }
-        return ViewUtil.hitTest(holder.imageText!!, x, y) || ViewUtil.hitTest(
-            holder.dragView!!,
-            x,
-            y
-        )
+        val handle = holder.dragView ?: return false
+        return handle.isShown && ViewUtil.hitTest(handle, x, y)
     }
 
     override fun onMoveItem(fromPosition: Int, toPosition: Int) {
@@ -145,12 +154,22 @@ class OrderablePlaylistSongAdapter(
 
     override fun onItemDragFinished(fromPosition: Int, toPosition: Int, result: Boolean) {
         notifyDataSetChanged()
+        if (result && fromPosition != toPosition) {
+            persistOrder()
+        }
     }
 
     fun saveSongs(playlistEntity: PlaylistEntity) {
         onFilter(null)
         activity.lifecycleScope.launch(Dispatchers.IO) {
             libraryViewModel.insertSongs(dataSet.toSongsEntity(playlistEntity))
+        }
+    }
+
+    private fun persistOrder() {
+        val songs = if (dataSet === fullDataSet) dataSet else fullDataSet
+        activity.lifecycleScope.launch(Dispatchers.IO) {
+            libraryViewModel.insertSongs(songs.toSongsEntity(playlistId))
         }
     }
 

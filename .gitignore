@@ -14,6 +14,13 @@ gen/
  
 # Local configuration file (sdk path, etc)
 local.properties
+
+# Local signing material. Do not commit.
+retro.keystore
+retro.properties
+public.properties
+*.jks
+*.keystore
  
 # Windows thumbnail db
 Thumbs.db
