@@ -51,13 +51,14 @@ import code.name.monkey.retromusic.extensions.showToast
 import code.name.monkey.retromusic.extensions.surfaceColor
 import code.name.monkey.retromusic.fragments.base.AbsMainActivityFragment
 import code.name.monkey.retromusic.helper.MusicPlayerRemote
+import code.name.monkey.retromusic.interfaces.IMainActivityFragmentCallbacks
 import code.name.monkey.retromusic.util.MusicUtil
 import code.name.monkey.retromusic.util.PreferenceUtil
 import java.io.File
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MusicFoldersFragment : AbsMainActivityFragment(R.layout.fragment_music_folders),
-    BlacklistFolderChooserDialog.FolderCallback {
+    BlacklistFolderChooserDialog.FolderCallback, IMainActivityFragmentCallbacks {
 
     private val viewModel by viewModel<MusicFoldersViewModel>()
     private var _binding: FragmentMusicFoldersBinding? = null
@@ -111,7 +112,7 @@ class MusicFoldersFragment : AbsMainActivityFragment(R.layout.fragment_music_fol
             viewLifecycleOwner,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    if (!viewModel.back()) {
+                    if (!handleBackPress()) {
                         remove()
                         requireActivity().onBackPressedDispatcher.onBackPressed()
                     }
@@ -121,6 +122,8 @@ class MusicFoldersFragment : AbsMainActivityFragment(R.layout.fragment_music_fol
         (childFragmentManager.findFragmentByTag(FOLDER_CHOOSER) as? BlacklistFolderChooserDialog)
             ?.setCallback(this)
     }
+
+    override fun handleBackPress(): Boolean = viewModel.back()
 
     override fun onResume() {
         super.onResume()

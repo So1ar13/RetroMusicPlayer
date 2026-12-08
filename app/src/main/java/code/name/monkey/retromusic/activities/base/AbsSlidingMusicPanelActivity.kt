@@ -76,6 +76,7 @@ import code.name.monkey.retromusic.extensions.showToast
 import code.name.monkey.retromusic.extensions.surfaceColor
 import code.name.monkey.retromusic.extensions.whichFragment
 import code.name.monkey.retromusic.fragments.LibraryViewModel
+import code.name.monkey.retromusic.interfaces.IMainActivityFragmentCallbacks
 import code.name.monkey.retromusic.fragments.NowPlayingScreen
 import code.name.monkey.retromusic.fragments.NowPlayingScreen.*
 import code.name.monkey.retromusic.fragments.base.AbsPlayerFragment
@@ -148,6 +149,10 @@ abstract class AbsSlidingMusicPanelActivity : AbsMusicServiceActivity(),
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
             if (handleBackPress()) {
+                return
+            }
+            if (handleContentBackPress()) {
+                lastExitBackPress = 0L
                 return
             }
             val navHostFragment =
@@ -434,6 +439,22 @@ abstract class AbsSlidingMusicPanelActivity : AbsMusicServiceActivity(),
             return true
         }
         return false
+    }
+
+    /**
+     * The activity callback is re-added on every start, so it runs ahead of a
+     * fragment callback registered earlier. Ask the visible page to consume a
+     * back press before treating the navigation graph as already at its root.
+     */
+    private fun handleContentBackPress(): Boolean {
+        val navHostFragment =
+            supportFragmentManager.findFragmentById(R.id.fragment_container) as? NavHostFragment
+                ?: return false
+        val manager = navHostFragment.childFragmentManager
+        val current = manager.primaryNavigationFragment
+            ?: manager.fragments.firstOrNull { it.isResumed }
+            ?: return false
+        return current is IMainActivityFragmentCallbacks && current.handleBackPress()
     }
 
     private fun onPaletteColorChanged() {

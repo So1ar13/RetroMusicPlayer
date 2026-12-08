@@ -28,6 +28,7 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentActivity
 import androidx.navigation.findNavController
+import androidx.recyclerview.widget.RecyclerView
 import code.name.monkey.retromusic.EXTRA_ALBUM_ID
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.adapter.base.AbsMultiSelectAdapter
@@ -210,7 +211,10 @@ open class SongAdapter(
     open inner class ViewHolder(itemView: View) : MediaEntryViewHolder(itemView) {
         protected open var songMenuRes = SongMenuHelper.MENU_RES
         protected open val song: Song
-            get() = dataSet[layoutPosition]
+            get() {
+                val position = bindingAdapterPosition
+                return if (position in dataSet.indices) dataSet[position] else Song.emptySong
+            }
 
         init {
             menu?.setOnClickListener(object : SongMenuHelper.OnClickSongMenu(activity) {
@@ -243,16 +247,23 @@ open class SongAdapter(
         }
 
         override fun onClick(v: View?) {
+            val position = bindingAdapterPosition
+            if (position == RecyclerView.NO_POSITION || position !in dataSet.indices) {
+                return
+            }
             if (isInQuickSelectMode) {
-                toggleChecked(layoutPosition)
+                toggleChecked(position)
             } else {
-                MusicPlayerRemote.openQueueKeepShuffleMode(dataSet, layoutPosition, true)
+                MusicPlayerRemote.openQueueKeepShuffleMode(dataSet, position, true)
             }
         }
 
         override fun onLongClick(v: View?): Boolean {
-            println("Long click")
-            return toggleChecked(layoutPosition)
+            val position = bindingAdapterPosition
+            if (position == RecyclerView.NO_POSITION || position !in dataSet.indices) {
+                return false
+            }
+            return toggleChecked(position)
         }
     }
 
